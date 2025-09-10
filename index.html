@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Ayesha!</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Three.js for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Google Fonts: Luxurious Display & Readable Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Styles & Theme Variables */
+        :root {
+            --peach: #FFC6A8;
+            --blush: #F7B2C4;
+            --lavender: #C8B6FF;
+            --gold: #F6E27F;
+            --midnight: #0F1730;
+            --light-bg: #FFF8F5;
+            --light-text: #2D2D2D;
+            --dark-bg: var(--midnight);
+            --dark-text: #EAE2FF;
+
+            --font-display: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        /* Light Theme (Default) */
+        body {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            font-family: var(--font-sans);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Dark Theme */
+        body.dark {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        /* Glassmorphism Card Style */
+        .card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body.dark .card {
+            background: rgba(40, 48, 88, 0.4);
+            border-color: rgba(190, 190, 220, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        body.dark .card:hover {
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Custom display font styling */
+        .font-display { font-family: var(--font-display); }
+
+        #landing-title { color: var(--dark-bg); }
+        body.dark #landing-title { color: var(--dark-text); }
+
+        /* Hide scrollbar */
+        ::-webkit-scrollbar { display: none; }
+        html { scrollbar-width: none; -ms-overflow-style: none; }
+        
+        /* Scratch Canvas styling */
+        #scratch-canvas {
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Fallback for particle container if Three.js fails */
+        #particle-container:empty {
+             background: radial-gradient(ellipse at bottom, var(--lavender) 0%, var(--blush) 100%);
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- App Container -->
+    <div id="app" class="relative min-h-screen">
+
+        <!-- Particle Background (Three.js) -->
+        <div id="particle-container" class="fixed top-0 left-0 w-full h-full -z-10"></div>
+
+        <!-- Preloader -->
+        <div id="preloader" class="fixed inset-0 bg-opacity-90 backdrop-blur-xl flex flex-col items-center justify-center z-50" style="background-color: var(--light-bg);">
+            <div class="w-16 h-16 border-4 border-t-4 border-gray-200 border-t-blush rounded-full animate-spin"></div>
+            <p class="mt-4 text-lg">Loading a special surprise...</p>
+        </div>
+        
+        <!-- Main Content -->
+        <main id="main-content" class="opacity-0 transition-opacity duration-1000">
+            <!-- Landing Section -->
+            <section id="landing" class="h-screen flex flex-col items-center justify-center text-center p-4">
+                <h1 id="landing-title" class="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold"><span class="char">H</span><span class="char">a</span><span class="char">p</span><span class="char">p</span><span class="char">y</span> <span class="char">B</span><span class="char">i</span><span class="char">r</span><span class="char">t</span><span class="char">h</span><span class="char">d</span><span class="char">a</span><span class="char">y</span>, <span class="char">A</span><span class="char">y</span><span class="char">e</span><span class="char">s</span><span class="char">h</span><span class="char">a</span> <span class="char">✨</span></h1>
+                <button id="cta-button" class="mt-12 px-8 py-4 bg-blush text-midnight font-bold rounded-full text-xl shadow-lg transform hover:scale-105 transition-transform duration-300">
+                    Begin the Adventure
+                </button>
+            </section>
+            
+            <!-- Interactions Section -->
+            <section id="interactions-section" class="hidden min-h-screen flex flex-col items-center justify-center p-4 space-y-8">
+                <h2 class="font-display text-4xl sm:text-5xl md:text-6xl text-center">A little fun to unlock your surprise...</h2>
+                <div class="flex items-center space-x-4">
+                    <p class="text-xl">Keys collected:</p>
+                    <div id="key-badges" class="flex space-x-2">
+                         <!-- Key badges will be inserted here -->
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
+                    <!-- Balloon Pop Game -->
+                    <div id="game-balloon" class="card p-6 flex flex-col items-center justify-between h-[26rem]">
+                        <h3 class="font-display text-2xl mb-4">Balloon Pop</h3>
+                        <div id="balloon-container" class="flex-grow w-full relative overflow-hidden rounded-lg bg-sky-200 dark:bg-sky-800">
+                           <!-- Balloons will be rendered here -->
+                        </div>
+                        <p class="mt-4 text-center">Pop <span id="balloon-goal">10</span> balloons to find the first key!</p>
+                        <p class="font-bold text-lg mt-2">Popped: <span id="balloon-count">0</span></p>
+                    </div>
+
+                    <!-- Scratch to Reveal Game -->
+                    <div id="game-scratch" class="card p-6 flex flex-col items-center justify-between h-[26rem]">
+                        <h3 class="font-display text-2xl mb-4">Scratch & Reveal</h3>
+                        <div class="relative w-full h-48 md:h-64 rounded-lg">
+                           <div id="scratch-container" class="absolute inset-0 flex items-center justify-center text-center p-4 bg-gradient-to-br from-lavender to-blush rounded-lg">
+                               <p class="font-display text-xl text-midnight">"You're the magic in every moment."</p>
+                           </div>
+                           <canvas id="scratch-canvas" class="absolute inset-0 w-full h-full rounded-lg"></canvas>
+                        </div>
+                        <p class="mt-4 text-center">Scratch away to find the second key!</p>
+                        <p class="font-bold text-lg mt-2">Scratched: <span id="scratch-percent">0</span>%</p>
+                    </div>
+
+                    <!-- Firefly Chase Game -->
+                    <div id="game-firefly" class="card p-6 flex flex-col items-center justify-between h-[26rem]">
+                        <h3 class="font-display text-2xl mb-4">Firefly Chase</h3>
+                         <div id="firefly-container" class="flex-grow w-full relative overflow-hidden rounded-lg bg-gray-800 dark:bg-black">
+                           <div id="firefly-heart" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 border-2 border-gold rounded-full animate-pulse"></div>
+                           <!-- Fireflies will be rendered here -->
+                        </div>
+                        <p class="mt-4 text-center">Guide <span id="firefly-goal">12</span> fireflies to the heart!</p>
+                        <p class="font-bold text-lg mt-2">Collected: <span id="firefly-count">0</span></p>
+                    </div>
+                </div>
+                <button id="final-reveal-button" class="mt-12 px-8 py-4 bg-gold text-midnight font-bold rounded-full text-xl shadow-lg transform hover:scale-105 transition-transform duration-300 opacity-50 cursor-not-allowed" disabled>
+                    Unlock the Surprise
+                </button>
+            </section>
+            
+            <!-- Wonder Wall Section -->
+             <section id="wonder-wall-section" class="hidden min-h-screen flex flex-col items-center justify-center p-4">
+                 <h2 id="wonder-wall-title" class="font-display text-4xl sm:text-5xl md:text-6xl text-center mb-12">Click the gift to open your surprise!</h2>
+                 <div id="gift-box-container" class="flex items-center justify-center">
+                    <!-- Gift box will be inserted here -->
+                 </div>
+             </section>
+             
+             <!-- Final Reveal Section -->
+            <section id="final-reveal-section" class="hidden min-h-screen flex flex-col items-center justify-center text-center p-4">
+                <div class="card p-8 md:p-16 max-w-3xl">
+                    <div id="final-message" class="space-y-4 text-xl md:text-2xl">
+                        <!-- Final message lines will be inserted here -->
+                    </div>
+                    <button id="share-button" class="mt-12 px-6 py-3 bg-blush text-midnight font-bold rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300">
+                        Share the Love
+                    </button>
+                    <p id="share-feedback" class="mt-4 text-sm opacity-0 transition-opacity">Link copied to clipboard!</p>
+                </div>
+            </section>
+        </main>
+        
+        <!-- UI Controls: Theme Toggle & Mute -->
+        <div class="fixed top-4 right-4 flex space-x-3 z-40">
+            <button id="theme-toggle" class="w-12 h-12 rounded-full flex items-center justify-center card text-2xl">🌙</button>
+            <button id="mute-toggle" class="w-12 h-12 rounded-full flex items-center justify-center card text-2xl">🔇</button>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // --- CONFIGURATION ---
+        const config = {
+            name: "Ayesha",
+            dateISO: "2025-09-27T00:00:00",
+            timezone: "Asia/Karachi",
+            theme: {
+                palette: { peach: "#FFC6A8", blush: "#F7B2C4", lavender: "#C8B6FF", gold: "#F6E27F", midnight: "#0F1730" },
+                useDarkByDefault: true
+            },
+            interactions: {
+                balloonPopCount: 10,
+                scratchThreshold: 0.7,
+                fireflyGoal: 12,
+                keysNeeded: 3
+            }
+        };
+
+        const finalMessage = {
+            lines: [
+                "Teri surat say ha alam mei baharoon ko sabat",
+                "Teri aankhon ke siwa duniya mei rakha kya hai <3",
+                "&nbsp;",
+                "Your Birthday Gift is a surprise Girlll 👀",
+                "Ab sab kuch yahan thore he btaunga :P"
+            ]
+        };
+
+        // --- STATE & GAME INSTANCE MANAGEMENT ---
+        let progress = { keys: 0, completed: [] };
+        const storageKey = `birthdayProgress_${config.name}`;
+        let balloonInterval;
+        let fireflyAnimationId;
+
+
+        function saveProgress() {
+            localStorage.setItem(storageKey, JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem(storageKey);
+            if (saved) {
+                progress = JSON.parse(saved);
+            }
+        }
+        
+        function grantKey(gameId) {
+            if (!progress.completed.includes(gameId)) {
+                progress.keys++;
+                progress.completed.push(gameId);
+                saveProgress();
+                updateKeyBadges();
+                checkAllKeysCollected();
+                
+                const gameElId = `game-${gameId.replace('Pop', '').replace('Reveal', '').replace('Chase', '').toLowerCase()}`;
+                const gameEl = document.getElementById(gameElId);
+
+                if (gameEl) {
+                    gsap.to(gameEl, { 
+                        scale: 1.05, 
+                        duration: 0.3,
+                        yoyo: true,
+                        repeat: 1,
+                        onComplete: () => {
+                            gameEl.style.opacity = '0.5';
+                            gameEl.style.pointerEvents = 'none';
+                        }
+                    });
+                }
+            }
+        }
+
+        function updateKeyBadges() {
+            const container = document.getElementById('key-badges');
+            container.innerHTML = '';
+            for (let i = 0; i < config.interactions.keysNeeded; i++) {
+                const keyEl = document.createElement('div');
+                keyEl.className = `w-8 h-8 rounded-full flex items-center justify-center text-lg ${i < progress.keys ? 'bg-gold text-midnight' : 'bg-gray-300 dark:bg-gray-600'}`;
+                keyEl.innerHTML = `🔑`;
+                container.appendChild(keyEl);
+            }
+        }
+
+        function checkAllKeysCollected() {
+            if (progress.keys >= config.interactions.keysNeeded) {
+                const button = document.getElementById('final-reveal-button');
+                button.disabled = false;
+                button.classList.remove('opacity-50', 'cursor-not-allowed');
+                gsap.to(button, { scale: 1.1, duration: 0.5, yoyo: true, repeat: -1, ease: 'power1.inOut' });
+            }
+        }
+
+        // --- CORE APP LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        function initApp() {
+            loadProgress();
+            initTheme();
+            initThreeJS();
+            initAudio();
+
+            // Initial UI setup
+            document.getElementById('balloon-goal').textContent = config.interactions.balloonPopCount;
+            document.getElementById('firefly-goal').textContent = config.interactions.fireflyGoal;
+            updateKeyBadges();
+            progress.completed.forEach(gameId => {
+                const gameElId = `game-${gameId.replace('Pop', '').replace('Reveal', '').replace('Chase', '').toLowerCase()}`;
+                const gameEl = document.getElementById(gameElId);
+                if(gameEl) {
+                    gameEl.style.opacity = '0.5';
+                    gameEl.style.pointerEvents = 'none';
+                }
+            });
+            checkAllKeysCollected();
+
+            // Hide preloader after a delay
+            setTimeout(() => {
+                gsap.to("#preloader", {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => document.getElementById('preloader').style.display = 'none'
+                });
+                gsap.to("#main-content", { opacity: 1, duration: 1 });
+                animateLandingTitle();
+            }, 1500);
+
+            // Event Listeners
+            document.getElementById('cta-button').addEventListener('click', startAdventure);
+            document.getElementById('final-reveal-button').addEventListener('click', showFinalReveal);
+            document.getElementById('share-button').addEventListener('click', share);
+
+            // Add debounced resize listener for games
+            window.addEventListener('resize', debounce(handleResize, 250));
+        }
+
+        function animateLandingTitle() {
+            const chars = document.querySelectorAll('#landing-title .char');
+            gsap.from(chars, {
+                opacity: 0,
+                y: 50,
+                rotateX: -90,
+                stagger: 0.05,
+                duration: 1,
+                ease: 'back.out(1.7)'
+            });
+        }
+        
+        function startAdventure() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            if(themeSound) themeSound.play();
+            
+            const landingSection = document.getElementById('landing');
+            const gift = document.createElement('div');
+            // Replace emoji with a more beautiful SVG gift box
+            gift.className = 'absolute z-50 opacity-0 w-48 h-48 md:w-56 md:h-56';
+            gift.innerHTML = `
+                <svg viewBox="0 0 100 100" style="filter: drop-shadow(0px 10px 10px rgba(0,0,0,0.2));">
+                    <g class="gift-box">
+                        <!-- Box Base -->
+                        <rect x="10" y="45" width="80" height="50" rx="5" fill="${config.theme.palette.blush}"></rect>
+                        <!-- Ribbon Vertical -->
+                        <rect x="42" y="45" width="16" height="50" fill="${config.theme.palette.gold}"></rect>
+                        <!-- Lid -->
+                        <rect x="5" y="30" width="90" height="15" rx="5" fill="${config.theme.palette.lavender}"></rect>
+                        <!-- Ribbon Horizontal on Lid -->
+                        <rect x="5" y="32" width="90" height="10" fill="${config.theme.palette.gold}"></rect>
+                        <!-- Bow -->
+                        <path d="M 50 30 C 40 5, 20 5, 30 30" fill="${config.theme.palette.gold}"></path>
+                        <path d="M 50 30 C 60 5, 80 5, 70 30" fill="${config.theme.palette.gold}"></path>
+                    </g>
+                </svg>
+            `;
+            // Center the gift for the animation
+            gsap.set(gift, {
+                top: '50%',
+                left: '50%',
+                xPercent: -50,
+                yPercent: -50
+            });
+            landingSection.appendChild(gift);
+            
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    gsap.to("#landing", {
+                        opacity: 0,
+                        duration: 0.5,
+                        onComplete: () => {
+                            landingSection.classList.add('hidden');
+                            document.getElementById('interactions-section').classList.remove('hidden');
+                            // *** THE FIX: Wait for the next browser frame to ensure layout is calculated ***
+                            requestAnimationFrame(() => {
+                                initGames();
+                            });
+                            gift.remove(); // Clean up the gift element
+                        }
+                    });
+                }
+            });
+
+            // 1. Animate out the title and button
+            tl.to(["#landing-title", "#cta-button"], {
+                opacity: 0,
+                scale: 0.5,
+                duration: 0.5,
+                ease: 'power2.in'
+            })
+            // 2. Drop the gift box in with a bounce
+            .fromTo(gift, 
+                { y: -window.innerHeight / 2, opacity: 1, scale: 0 },
+                { y: 0, scale: 1, duration: 1, ease: 'bounce.out' }, 
+                ">"
+            )
+            // 3. Shake the gift and release sparkles
+            .to(gift.querySelector('.gift-box'), {
+                scale: 1.05,
+                rotate: 2,
+                duration: 0.1,
+                repeat: 5,
+                yoyo: true,
+                ease: 'power1.inOut',
+                onStart: () => createSparkles()
+            }, ">-0.3")
+            // 4. Make the gift "pop" and disappear
+            .to(gift, {
+                opacity: 0,
+                scale: 2,
+                duration: 0.5,
+                delay: 0.3
+            });
+        }
+        
+        // --- SECTIONS ---
+        
+        // --- Game Globals and Functions ---
+        let scratchCanvas, scratchCtx, scratchIsDrawing = false, scratchTotalPixels;
+
+        // Games Initialization
+        function initGames() {
+            if (!progress.completed.includes('BalloonPop')) initBalloonPop();
+            if (!progress.completed.includes('ScratchReveal')) initScratchReveal();
+            if (!progress.completed.includes('FireflyChase')) initFireflyChase();
+        }
+        
+        function cleanupDynamicGames() {
+            if (balloonInterval) clearInterval(balloonInterval);
+            if (fireflyAnimationId) cancelAnimationFrame(fireflyAnimationId);
+
+            document.getElementById('balloon-container').innerHTML = '';
+            
+            const fireflyContainer = document.getElementById('firefly-container');
+            if(fireflyContainer) {
+                fireflyContainer.innerHTML = ''; // Clear old fireflies
+                const heart = document.createElement('div'); // Re-add heart
+                heart.id = 'firefly-heart';
+                heart.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 border-2 border-gold rounded-full animate-pulse';
+                fireflyContainer.appendChild(heart);
+            }
+        }
+
+        // Robust resize handler for all games
+        function handleResize() {
+            if (!document.getElementById('interactions-section').classList.contains('hidden')) {
+                cleanupDynamicGames();
+                // Wait for a frame to let browser recalculate layout after resize
+                requestAnimationFrame(() => {
+                    if (!progress.completed.includes('BalloonPop')) initBalloonPop();
+                    if (!progress.completed.includes('ScratchReveal')) setupScratchCanvas();
+                    if (!progress.completed.includes('FireflyChase')) initFireflyChase();
+                });
+            }
+        }
+
+        // Balloon Pop Game
+        function initBalloonPop() {
+            const container = document.getElementById('balloon-container');
+            if (!container || container.offsetHeight === 0) return; // Guard against zero-height container
+            let popCount = 0;
+            const goal = config.interactions.balloonPopCount;
+            const affectionateWords = ["Joy", "Shine", "Love", "Magic", "Glow", "Sparkle", "Dream", "Bliss", "Hope", "Kind"];
+
+            function createBalloon() {
+                const balloon = document.createElement('div');
+                balloon.className = 'absolute w-12 h-16 rounded-full cursor-pointer flex items-end justify-center';
+                const color = Object.values(config.theme.palette)[Math.floor(Math.random() * 4)];
+                balloon.style.backgroundColor = color;
+                balloon.style.left = `${Math.random() * 80 + 10}%`;
+                balloon.style.bottom = '-20%';
+                
+                const string = document.createElement('div');
+                string.className = 'w-px h-8 bg-gray-500';
+                balloon.appendChild(string);
+                
+                container.appendChild(balloon);
+
+                gsap.to(balloon, {
+                    y: -(container.offsetHeight + 100),
+                    x: `+=${(Math.random() - 0.5) * 100}`,
+                    duration: Math.random() * 4 + 4,
+                    ease: 'linear',
+                    onComplete: () => balloon.remove()
+                });
+
+                balloon.addEventListener('click', () => popBalloon(balloon));
+            }
+
+            function popBalloon(balloon) {
+                popCount++;
+                document.getElementById('balloon-count').textContent = popCount;
+                
+                const word = document.createElement('span');
+                word.textContent = affectionateWords[popCount % affectionateWords.length];
+                word.className = 'absolute text-sm font-bold opacity-0';
+                word.style.color = balloon.style.backgroundColor;
+                balloon.parentElement.appendChild(word);
+                gsap.set(word, { x: balloon.offsetLeft, y: balloon.offsetTop });
+                gsap.to(word, { y: '-=30', opacity: 1, duration: 0.5, onComplete: () => gsap.to(word, { opacity: 0, duration: 0.5, delay: 0.5, onComplete: () => word.remove() }) });
+
+                balloon.remove();
+
+                if (popCount >= goal) {
+                    grantKey('BalloonPop');
+                    clearInterval(balloonInterval);
+                }
+            }
+            
+            for(let i=0; i<3; i++) createBalloon();
+            balloonInterval = setInterval(createBalloon, 1500);
+        }
+
+        // Moved scratch canvas setup to be reusable
+        function setupScratchCanvas() {
+            scratchCanvas = document.getElementById('scratch-canvas');
+            if (!scratchCanvas || scratchCanvas.offsetWidth === 0) return;
+            scratchCtx = scratchCanvas.getContext('2d');
+            scratchCanvas.width = scratchCanvas.offsetWidth;
+            scratchCanvas.height = scratchCanvas.offsetHeight;
+            scratchTotalPixels = scratchCanvas.width * scratchCanvas.height;
+            scratchCtx.fillStyle = '#cccccc';
+            scratchCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+            scratchCtx.globalCompositeOperation = 'destination-out';
+        }
+
+        // Scratch to Reveal
+        function initScratchReveal() {
+            setupScratchCanvas(); // Initial setup
+            if (!scratchCanvas) return;
+
+            function getEventPosition(event) {
+                const rect = scratchCanvas.getBoundingClientRect();
+                const touch = event.touches ? event.touches[0] : event;
+                return {
+                    x: touch.clientX - rect.left,
+                    y: touch.clientY - rect.top
+                };
+            }
+
+            function scratch(e) {
+                if (!scratchIsDrawing) return;
+                e.preventDefault();
+                const pos = getEventPosition(e);
+                scratchCtx.beginPath();
+                scratchCtx.arc(pos.x, pos.y, 20, 0, Math.PI * 2, false);
+                scratchCtx.fill();
+                updateScratchPercent();
+            }
+
+            function updateScratchPercent() {
+                if (!scratchTotalPixels) return;
+                const imageData = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height);
+                let transparentPixels = 0;
+                for (let i = 3; i < imageData.data.length; i += 4) {
+                    if (imageData.data[i] === 0) {
+                        transparentPixels++;
+                    }
+                }
+                const percent = transparentPixels / scratchTotalPixels;
+                document.getElementById('scratch-percent').textContent = Math.round(percent * 100);
+
+                if (percent >= config.interactions.scratchThreshold) {
+                    gsap.to(scratchCanvas, { opacity: 0, duration: 0.5, onComplete: () => {
+                        scratchCanvas.style.pointerEvents = 'none';
+                        grantKey('ScratchReveal');
+                    }});
+                }
+            }
+
+            scratchCanvas.addEventListener('mousedown', () => scratchIsDrawing = true);
+            scratchCanvas.addEventListener('mouseup', () => scratchIsDrawing = false);
+            scratchCanvas.addEventListener('mousemove', scratch);
+            scratchCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); scratchIsDrawing = true; });
+            scratchCanvas.addEventListener('touchend', () => scratchIsDrawing = false);
+            scratchCanvas.addEventListener('touchmove', scratch);
+        }
+        
+        // Firefly Chase
+        function initFireflyChase() {
+            const container = document.getElementById('firefly-container');
+            const heart = document.getElementById('firefly-heart');
+            if (!container || !heart || container.offsetWidth === 0) return;
+
+            const goal = config.interactions.fireflyGoal;
+            let collectedCount = 0;
+            let mouse = { x: container.offsetWidth / 2, y: container.offsetHeight / 2 };
+            let fireflies = [];
+
+            for (let i = 0; i < 25; i++) {
+                const firefly = document.createElement('div');
+                firefly.className = 'absolute w-2 h-2 rounded-full bg-gold shadow-[0_0_8px_2px_rgba(246,226,127,0.8)]';
+                const xPos = Math.random() * container.offsetWidth;
+                const yPos = Math.random() * container.offsetHeight;
+                firefly.style.transform = `translate(${xPos}px, ${yPos}px)`;
+                container.appendChild(firefly);
+                fireflies.push({
+                    el: firefly,
+                    vx: 0,
+                    vy: 0,
+                    x: xPos,
+                    y: yPos
+                });
+            }
+            
+            function updateMousePosition(e) {
+                const rect = container.getBoundingClientRect();
+                const touch = e.touches ? e.touches[0] : e;
+                mouse.x = touch.clientX - rect.left;
+                mouse.y = touch.clientY - rect.top;
+            }
+
+            container.addEventListener('mousemove', updateMousePosition);
+            container.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                updateMousePosition(e);
+            });
+
+            function updateFireflies() {
+                const heartRect = heart.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                const heartCenter = {
+                    x: heartRect.left - containerRect.left + heartRect.width / 2,
+                    y: heartRect.top - containerRect.top + heartRect.height / 2
+                };
+
+                fireflies.forEach(f => {
+                    const dxToMouse = mouse.x - f.x;
+                    const dyToMouse = mouse.y - f.y;
+                    const distToMouse = Math.sqrt(dxToMouse*dxToMouse + dyToMouse*dyToMouse);
+
+                    if (distToMouse > 1) {
+                         f.vx += (dxToMouse / distToMouse) * 0.05;
+                         f.vy += (dyToMouse / distToMouse) * 0.05;
+                    }
+                    
+                    f.vx *= 0.95;
+                    f.vy *= 0.95;
+
+                    f.x += f.vx;
+                    f.y += f.vy;
+                    
+                    f.el.style.transform = `translate(${f.x}px, ${f.y}px)`;
+
+                    const distToHeart = Math.sqrt(Math.pow(f.x - heartCenter.x, 2) + Math.pow(f.y - heartCenter.y, 2));
+                    if (distToHeart < heartRect.width / 2 && f.el.style.opacity !== '0') {
+                        f.el.style.opacity = '0';
+                        collectedCount++;
+                        document.getElementById('firefly-count').textContent = collectedCount;
+                        if (collectedCount >= goal) {
+                            grantKey('FireflyChase');
+                            cancelAnimationFrame(fireflyAnimationId);
+                        }
+                    }
+                });
+
+                fireflyAnimationId = requestAnimationFrame(updateFireflies);
+            }
+            updateFireflies();
+        }
+
+        // Final Reveal
+        function showFinalReveal() {
+            gsap.to("#interactions-section", {
+                opacity: 0, duration: 0.5, onComplete: () => {
+                    document.getElementById('interactions-section').classList.add('hidden');
+                    document.getElementById('wonder-wall-section').classList.remove('hidden');
+                    initWonderWall();
+                }
+            });
+        }
+        
+        function initWonderWall() {
+            const container = document.getElementById('gift-box-container');
+            container.innerHTML = `
+                <div class="relative w-48 h-48 md:w-64 md:h-64 cursor-pointer group" title="Click to open!">
+                    <!-- Box Base -->
+                    <div class="absolute bottom-0 w-full h-4/5 rounded-b-lg" style="background-color: var(--blush);"></div>
+                    <!-- Box Lid -->
+                    <div id="gift-lid" class="absolute z-10 w-[110%] -left-[5%] h-1/4 top-0 rounded-t-lg" style="background-color: var(--lavender); transform-origin: bottom;"></div>
+                    
+                    <!-- Ribbon Vertical -->
+                    <div class="absolute left-1/2 -ml-3 w-6 h-full z-20" style="background-color: var(--gold);"></div>
+                     <!-- Ribbon Horizontal -->
+                    <div class="absolute top-1/2 -mt-3 w-full h-6 z-20" style="background-color: var(--gold);"></div>
+                     
+                    <!-- Bow -->
+                    <div id="gift-bow" class="absolute z-30 top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 transform transition-transform group-hover:scale-110">
+                        <div class="absolute -top-1 left-1/2 -ml-8 w-8 h-10 rounded-full -rotate-45" style="background-color: var(--gold);"></div>
+                        <div class="absolute -top-1 left-1/2 w-8 h-10 rounded-full rotate-45" style="background-color: var(--gold);"></div>
+                    </div>
+                </div>
+            `;
+
+            const giftContainer = container.querySelector('.relative');
+            let isOpening = false;
+
+            gsap.fromTo(giftContainer, 
+                { scale: 0, opacity: 0 }, 
+                { scale: 1, opacity: 1, duration: 1, ease: 'back.out(1.7)' }
+            );
+
+            giftContainer.addEventListener('click', () => {
+                if (isOpening) return;
+                isOpening = true;
+
+                gsap.timeline()
+                    .to(giftContainer, { y: -20, duration: 0.2, ease: 'power2.out' })
+                    .to(giftContainer, { y: 0, duration: 0.4, ease: 'bounce.out' })
+                    .to("#gift-lid", { y: -100, rotation: -15, opacity: 0, duration: 0.7, ease: 'power2.in' }, "-=0.2")
+                    .to("#gift-bow", { y: -120, rotation: -25, opacity: 0, duration: 0.7, ease: 'power2.in' }, "<");
+
+                setTimeout(() => {
+                    gsap.to("#wonder-wall-section", {
+                        opacity: 0, 
+                        duration: 0.5, 
+                        onComplete: () => {
+                            document.getElementById('wonder-wall-section').classList.add('hidden');
+                            document.getElementById('final-reveal-section').classList.remove('hidden');
+                            displayFinalMessage();
+                        }
+                    });
+                }, 700);
+            });
+        }
+        
+        function displayFinalMessage() {
+            const container = document.getElementById('final-message');
+            container.innerHTML = '';
+            finalMessage.lines.forEach(line => {
+                const p = document.createElement('p');
+                p.innerHTML = line;
+                p.className = 'opacity-0 transform translate-y-4';
+                container.appendChild(p);
+            });
+
+            gsap.to('#final-message p', {
+                opacity: 1,
+                y: 0,
+                stagger: 1,
+                duration: 1,
+                ease: 'power2.out'
+            });
+        }
+
+        function createSparkles() {
+            const canvas = document.createElement('canvas');
+            const container = document.getElementById('landing');
+            if (!container) return;
+            container.appendChild(canvas);
+
+            canvas.style.position = 'absolute';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.zIndex = '50';
+            canvas.style.pointerEvents = 'none';
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            const sparkleEmojis = ['🎉', '✨', '⭐', '💖'];
+            const particleCount = 250;
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: canvas.width, // Start from bottom-right
+                    y: canvas.height, // Start from bottom-right
+                    emoji: sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)],
+                    vx: -(Math.random() * 25), // Velocity X (move left)
+                    vy: -(Math.random() * 30), // Velocity Y (move up)
+                    ay: 0.5, // Gravity
+                    opacity: 1,
+                    size: Math.random() * 20 + 20, // Slightly larger
+                    angle: 0,
+                    spin: (Math.random() - 0.5) * 0.4
+                });
+            }
+
+            let startTime = null;
+            function animateParticles(currentTime) {
+                if (!startTime) startTime = currentTime;
+                const elapsedTime = currentTime - startTime;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.ay; // Apply gravity
+                    p.angle += p.spin;
+
+                    // Fade out particles over time
+                    p.opacity = 1 - (elapsedTime / 3000);
+
+                    if (p.opacity > 0) {
+                        ctx.save();
+                        ctx.globalAlpha = p.opacity;
+                        ctx.font = `${p.size}px sans-serif`;
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.angle);
+                        ctx.fillText(p.emoji, -p.size / 2, p.size / 2);
+                        ctx.restore();
+                    }
+                });
+
+                // Continue animation for a set duration
+                if (elapsedTime < 3000) {
+                    requestAnimationFrame(animateParticles);
+                } else {
+                    if (canvas.parentNode) {
+                        canvas.parentNode.removeChild(canvas); // Cleanup canvas
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+        
+        function share() {
+            const textArea = document.createElement("textarea");
+            textArea.value = window.location.href;
+            textArea.style.position = "fixed";
+            textArea.style.top = "-9999px";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                if (document.execCommand('copy')) {
+                    const feedback = document.getElementById('share-feedback');
+                    gsap.to(feedback, { opacity: 1, duration: 0.3, onComplete: () => {
+                        gsap.to(feedback, { opacity: 0, duration: 0.3, delay: 2 });
+                    }});
+                }
+            } catch (err) {
+                console.error('Fallback: Oops, unable to copy', err);
+            }
+            document.body.removeChild(textArea);
+        }
+        
+        // --- UTILITIES ---
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Theme Toggle
+        function initTheme() {
+            const toggle = document.getElementById('theme-toggle');
+            if (config.theme.useDarkByDefault) {
+                document.body.classList.add('dark');
+                toggle.textContent = '☀️';
+            }
+            toggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                toggle.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+            });
+        }
+        
+        // Audio
+        let audioContext, themeSound;
+        function initAudio() {
+             const muteToggle = document.getElementById('mute-toggle');
+             // Cannot create audio assets in a static file, this part will be silent.
+             // In a real project, you would have an audio file like '/assets/audio/theme.mp3'
+             // const audioSrc = '/assets/audio/theme.mp3';
+             // themeSound = new Audio(audioSrc);
+             // themeSound.loop = true;
+
+             muteToggle.addEventListener('click', () => {
+                // if (themeSound.paused) {
+                //     themeSound.play();
+                //     muteToggle.textContent = '🔊';
+                // } else {
+                //     themeSound.pause();
+                //     muteToggle.textContent = '🔇';
+                // }
+             });
+        }
+        
+        // Create a texture for stars programmatically to avoid cross-origin issues
+        function createStarTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            const context = canvas.getContext('2d');
+            const gradient = context.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, canvas.width / 2
+            );
+            gradient.addColorStop(0, 'rgba(255,255,255,1)');
+            gradient.addColorStop(0.2, 'rgba(255,255,255,0.8)');
+            gradient.addColorStop(1, 'rgba(255,255,255,0)');
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            const texture = new THREE.Texture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        // Three.js Background
+        function initThreeJS() {
+            let scene, camera, renderer, stars;
+            const container = document.getElementById('particle-container');
+
+            try {
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+                camera.position.z = 1;
+                camera.rotation.x = Math.PI/2;
+                
+                renderer = new THREE.WebGLRenderer({ alpha: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                container.appendChild(renderer.domElement);
+                
+                const starGeo = new THREE.BufferGeometry();
+                const starVertices = [];
+                for(let i=0; i<20000; i++) {
+                    starVertices.push(
+                        Math.random() * 600 - 300,
+                        Math.random() * 600 - 300,
+                        Math.random() * 600 - 300
+                    );
+                }
+                starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+
+                let starMaterial = new THREE.PointsMaterial({
+                    color: 0xaaaaaa,
+                    size: 0.7,
+                    map: createStarTexture(),
+                    transparent: true
+                });
+
+                stars = new THREE.Points(starGeo,starMaterial);
+                scene.add(stars);
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                animate();
+            } catch (e) {
+                console.warn("WebGL not supported, falling back to gradient background.");
+                // Fallback style is handled by CSS (:empty selector)
+            }
+            
+            function animate() {
+                stars.rotation.y += 0.0002;
+                renderer.render(scene, camera);
+                requestAnimationFrame(animate);
+            }
+        }
+    </script>
+</body>
+</html>
+
