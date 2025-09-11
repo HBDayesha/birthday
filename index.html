@@ -299,7 +299,7 @@
         });
 
         function initApp() {
-            loadProgress();
+            // loadProgress(); // DISABLED: This ensures the game resets on every visit.
             initTheme();
             initThreeJS();
             initAudio();
@@ -393,11 +393,12 @@
                         duration: 0.5,
                         onComplete: () => {
                             landingSection.classList.add('hidden');
-                            document.getElementById('interactions-section').classList.remove('hidden');
-                            // *** THE FIX: Wait for the next browser frame to ensure layout is calculated ***
-                            requestAnimationFrame(() => {
-                                initGames();
-                            });
+                            const interactionsSection = document.getElementById('interactions-section');
+                            interactionsSection.classList.remove('hidden');
+                            
+                            // THE FIX: Use a robust function to wait until the game area is visible
+                            whenVisible(interactionsSection, initGames);
+
                             gift.remove(); // Clean up the gift element
                         }
                     });
@@ -867,6 +868,29 @@
         
         // --- UTILITIES ---
 
+        /**
+         * Waits for an element to be visible (have a non-zero height) and then executes a callback.
+         * This is crucial for initializing canvas-based games that need dimensions calculated by the browser first,
+         * especially on mobile devices where rendering can be delayed.
+         * @param {HTMLElement} element The element to check.
+         * @param {Function} callback The function to execute once the element is visible.
+         */
+        function whenVisible(element, callback) {
+            if (element.offsetHeight > 0) {
+                callback();
+            } else {
+                const interval = setInterval(() => {
+                    if (element.offsetHeight > 0) {
+                        clearInterval(interval);
+                        callback();
+                    }
+                }, 50); // Check every 50ms
+
+                // Failsafe: stop checking after 2 seconds to prevent infinite loops
+                setTimeout(() => clearInterval(interval), 2000);
+            }
+        }
+
         function debounce(func, wait) {
             let timeout;
             return function executedFunction(...args) {
@@ -950,7 +974,7 @@
                 
                 const starGeo = new THREE.BufferGeometry();
                 const starVertices = [];
-                for(let i=0; i<20000; i++) {
+                for(let i=0; i<10000; i++) {
                     starVertices.push(
                         Math.random() * 600 - 300,
                         Math.random() * 600 - 300,
@@ -990,4 +1014,7 @@
     </script>
 </body>
 </html>
+
+
+
 
